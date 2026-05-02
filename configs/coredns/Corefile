@@ -1,0 +1,45 @@
+# /etc/coredns/Corefile
+# Adapt: replace <your-domain> + IPs with your environment
+
+# Internal services zone — wildcard → NPM-internal
+inet.<your-domain> {
+    template IN A {
+        answer "{{ .Name }} 60 IN A 192.168.4.252"
+    }
+    log
+    errors
+}
+
+# AD DNS — forward to AD DC
+ad.<your-domain> {
+    forward . 192.168.4.254
+    log
+    errors
+}
+
+# Reverse PTR for management VLAN
+4.168.192.in-addr.arpa {
+    file /etc/coredns/zones/db.4.168.192
+    log
+    errors
+}
+
+# Public domain — forward to upstream (Cloudflare DDNS handles records)
+<your-domain> {
+    forward . 1.1.1.1 8.8.8.8 {
+        prefer_udp
+    }
+    cache 60
+    log
+    errors
+}
+
+# Default catchall
+. {
+    forward . 1.1.1.1 8.8.8.8 {
+        prefer_udp
+    }
+    cache 60
+    log
+    errors
+}
